@@ -221,3 +221,45 @@ class DataDetective:
                    f"({sizes.max()/len(self.df)*100:.1f}% of the data), explaining "
                    f"{pca.explained_variance_ratio_.sum()*100:.0f}% of variance in 2D.")
         return self
+
+    def run_full_investigation(self):
+        self.profile()
+        self.correlations()
+        self.distributions()
+        self.detect_anomalies()
+        self.cluster()
+        return self
+
+    # ---------- report ----------
+    def build_html_report(self, out_path="report.html"):
+        rows, cols = self.report_meta.get("shape", self.df.shape)
+        anomalies = self.report_meta.get("anomalies", 0)
+        clusters = self.report_meta.get("clusters", 0)
+        dup = self.report_meta.get("duplicates", 0)
+
+        def chart_block(key, title):
+            if key not in self.charts:
+                return ""
+            return f"""
+            <div class="card">
+              <h3>{title}</h3>
+              <img src="data:image/png;base64,{self.charts[key]}" />
+            </div>"""
+
+        insights_html = "".join(f"<li>{i}</li>" for i in self.insights)
+
+        html = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>AI Data Detective — {self.name}</title>
+<style>
+  * {{ box-sizing: border-box; }}
+  body {{
+    margin: 0; padding: 0;
+    background: radial-gradient(circle at top left, #161b2e, #0B0F19 60%);
+    color: #E5E7EB;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+  }}
+  header {{
+    padding: 40px 48px 24px;
