@@ -87,3 +87,51 @@ class DataDetective:
 
         if dup > 0:
             self._log(f"Found {dup} duplicate rows ({dup/n_rows*100:.1f}% of the data).")
+
+        return self
+
+    def correlations(self):
+        if len(self.numeric_cols) < 2:
+            return self
+        corr = self.df[self.numeric_cols].corr()
+        fig, ax = plt.subplots(figsize=(7, 5.5))
+        fig.patch.set_facecolor(BG)
+        ax.set_facecolor(BG)
+        sns.heatmap(corr, annot=True, fmt=".2f", cmap="mako", ax=ax,
+                    cbar_kws={"label": "correlation"}, linewidths=0.5, linecolor=BG)
+        ax.set_title("Correlation Matrix", color="white", fontsize=13, pad=12)
+        ax.tick_params(colors="white")
+        ax.figure.axes[-1].tick_params(colors="white")
+        self.charts["correlation"] = self._fig_to_base64(fig)
+
+        # find strongest pair (excluding diagonal)
+        c = corr.abs().where(~np.eye(len(corr), dtype=bool))
+        if c.max().max() > 0:
+            max_pair = c.stack().idxmax()
+            max_val = corr.loc[max_pair]
+            self._log(f"Strongest relationship: '{max_pair[0]}' and '{max_pair[1]}' "
+                       f"(r = {max_val:.2f}).")
+        return self
+
+    def distributions(self):
+        cols = self.numeric_cols[:6]
+        if not cols:
+            return self
+        n = len(cols)
+        rows = int(np.ceil(n / 3))
+        fig, axes = plt.subplots(rows, min(n, 3), figsize=(4.2 * min(n, 3), 3.4 * rows))
+        fig.patch.set_facecolor(BG)
+        axes = np.atleast_1d(axes).flatten()
+        for i, col in enumerate(cols):
+            ax = axes[i]
+            ax.set_facecolor(BG)
+            sns.histplot(self.df[col].dropna(), kde=True, ax=ax, color=ACCENT)
+            ax.set_title(col, color="white", fontsize=10)
+            ax.tick_params(colors="white", labelsize=8)
+            ax.xaxis.label.set_color("white")
+            ax.yaxis.label.set_color("white")
+        for j in range(len(cols), len(axes)):
+            axes[j].axis("off")
+        fig.tight_layout()
+        self.charts["distributions"] = self._fig_to_base64(fig)
+        return self
