@@ -263,3 +263,51 @@ class DataDetective:
   }}
   header {{
     padding: 40px 48px 24px;
+    border-bottom: 1px solid #23283a;
+  }}
+  header h1 {{
+    margin: 0; font-size: 30px;
+    background: linear-gradient(90deg, {PRIMARY}, {ACCENT});
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }}
+  header p {{ color: #9CA3AF; margin-top: 6px; }}
+  .stats {{
+    display: flex; gap: 18px; padding: 24px 48px; flex-wrap: wrap;
+  }}
+  .stat {{
+    background: #131a2b; border: 1px solid #23283a; border-radius: 14px;
+    padding: 18px 24px; min-width: 150px; flex: 1;
+  }}
+  .stat .num {{ font-size: 28px; font-weight: 700; color: {ACCENT}; }}
+  .stat .label {{ font-size: 12px; color: #9CA3AF; text-transform: uppercase; letter-spacing: .06em; }}
+  .section {{ padding: 12px 48px 40px; }}
+  .section h2 {{ color: #F3F4F6; border-left: 4px solid {PRIMARY}; padding-left: 12px; }}
+  .grid {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 20px; }}
+  .card {{
+    background: #131a2b; border: 1px solid #23283a; border-radius: 14px; padding: 16px;
+  }}
+  .card h3 {{ margin-top: 0; color: #E5E7EB; font-size: 15px; }}
+  .card img {{ width: 100%; border-radius: 8px; }}
+  ul.insights {{ line-height: 1.9; padding-left: 20px; }}
+  ul.insights li::marker {{ color: {ACCENT}; }}
+  footer {{ text-align: center; color: #4B5563; padding: 30px; font-size: 12px; }}
+</style>
+</head>
+<body>
+<header>
+  <h1>🕵️ AI Data Detective</h1>
+  <p>Automated investigation of <strong>{self.name}</strong> · generated {datetime.now().strftime("%Y-%m-%d %H:%M")}</p>
+</header>
+
+<div class="stats">
+  <div class="stat"><div class="num">{rows:,}</div><div class="label">Rows</div></div>
+  <div class="stat"><div class="num">{cols}</div><div class="label">Columns</div></div>
+  <div class="stat"><div class="num">{anomalies}</div><div class="label">Anomalies Found</div></div>
+  <div class="stat"><div class="num">{clusters}</div><div class="label">Clusters Detected</div></div>
+  <div class="stat"><div class="num">{dup}</div><div class="label">Duplicate Rows</div></div>
+</div>
+
+<div class="section">
+  <h2>Key Insights</h2>
+  <ul class="insights">{insights_html}</ul>
+</div>
