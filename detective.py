@@ -135,3 +135,43 @@ class DataDetective:
         fig.tight_layout()
         self.charts["distributions"] = self._fig_to_base64(fig)
         return self
+
+    def detect_anomalies(self, contamination=0.05):
+        if len(self.numeric_cols) < 1:
+            return self
+        X = self.df[self.numeric_cols].fillna(self.df[self.numeric_cols].median())
+        scaler = StandardScaler()
+        Xs = scaler.fit_transform(X)
+        model = IsolationForest(contamination=contamination, random_state=42, n_estimators=200)
+        preds = model.fit_predict(Xs)
+        scores = model.score_samples(Xs)
+        self.df["_anomaly"] = preds == -1
+        n_anom = int(self.df["_anomaly"].sum())
+        self.report_meta["anomalies"] = n_anom
+
+        if len(self.numeric_cols) >= 2:
+            fig, ax = plt.subplots(figsize=(6.5, 5))
+            fig.patch.set_facecolor(BG)
+            ax.set_facecolor(BG)
+            x, y = self.numeric_cols[0], self.numeric_cols[1]
+            normal = self.df[~self.df["_anomaly"]]
+            anom = self.df[self.df["_anomaly"]]
+            ax.scatter(normal[x], normal[y], c=ACCENT, alpha=0.5, s=22, label="Normal")
+            ax.scatter(anom[x], anom[y], c=DANGER, s=45, label="Anomaly", edgecolor="white", linewidth=0.4)
+            ax.set_xlabel(x, color="white")
+            ax.set_ylabel(y, color="white")
+            ax.set_title("Anomaly Detection (Isolation Forest)", color="white", fontsize=12)
+            ax.tick_params(colors="white")
+            leg = ax.legend(facecolor=BG, labelcolor="white")
+            self.charts["anomalies"] = self._fig_to_base64(fig)
+
+        pct = n_anom / len(self.df) * 100
+        self._log(f"Isolation Forest flagged {n_anom} anomalous records ({pct:.1f}% of the data) "
+                   f"across {len(self.numeric_cols)} numeric features.")
+        return self
+
+    def cluster(self, k=None):
+        if len(self.numeric_cols) < 2:
+            return self
+        X = self.df[self.numeric_cols].fillna(self.df[self.numeric_cols].median())
+        Xs = StandardScaler().fit_transform(X)
