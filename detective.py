@@ -175,3 +175,49 @@ class DataDetective:
             return self
         X = self.df[self.numeric_cols].fillna(self.df[self.numeric_cols].median())
         Xs = StandardScaler().fit_transform(X)
+
+        if k is None:
+            best_k, best_score = 2, -1
+            inertias = []
+            for kk in range(2, min(7, len(X))):
+                km = KMeans(n_clusters=kk, n_init=10, random_state=42).fit(Xs)
+                inertias.append(km.inertia_)
+            # simple elbow heuristic: pick k with largest second derivative drop
+            if len(inertias) >= 3:
+                diffs = np.diff(inertias)
+                diffs2 = np.diff(diffs)
+                best_k = int(np.argmax(diffs2) + 3)
+            else:
+                best_k = 3
+            k = min(best_k, min(6, len(X) - 1))
+            k = max(k, 2)
+
+        km = KMeans(n_clusters=k, n_init=10, random_state=42)
+        labels = km.fit_predict(Xs)
+        self.df["_cluster"] = labels
+        self.report_meta["clusters"] = k
+
+        pca = PCA(n_components=2, random_state=42)
+        proj = pca.fit_transform(Xs)
+        fig, ax = plt.subplots(figsize=(6.5, 5))
+        fig.patch.set_facecolor(BG)
+        ax.set_facecolor(BG)
+        palette = sns.color_palette("cool", k)
+        for c in range(k):
+            mask = labels == c
+            ax.scatter(proj[mask, 0], proj[mask, 1], s=28, alpha=0.75,
+                       color=palette[c], label=f"Cluster {c}")
+        ax.set_xlabel("PCA 1", color="white")
+        ax.set_ylabel("PCA 2", color="white")
+        ax.set_title(f"KMeans Clustering (k={k}) — PCA Projection", color="white", fontsize=12)
+        ax.tick_params(colors="white")
+        ax.legend(facecolor=BG, labelcolor="white", fontsize=8)
+        self.charts["clusters"] = self._fig_to_base64(fig)
+
+        sizes = pd.Series(labels).value_counts().sort_index()
+        biggest = sizes.idxmax()
+        self._log(f"Data segments naturally into {k} clusters via KMeans; "
+                   f"the largest group (cluster {biggest}) holds {sizes.max()} records "
+                   f"({sizes.max()/len(self.df)*100:.1f}% of the data), explaining "
+                   f"{pca.explained_variance_ratio_.sum()*100:.0f}% of variance in 2D.")
+        return self
