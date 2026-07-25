@@ -311,3 +311,57 @@ class DataDetective:
   <h2>Key Insights</h2>
   <ul class="insights">{insights_html}</ul>
 </div>
+
+<div class="section">
+  <h2>Visual Analysis</h2>
+  <div class="grid">
+    {chart_block("correlation", "Correlation Matrix")}
+    {chart_block("distributions", "Feature Distributions")}
+    {chart_block("anomalies", "Anomaly Detection")}
+    {chart_block("clusters", "Cluster Segmentation (PCA)")}
+  </div>
+</div>
+
+<footer>Generated fully autonomously by AI Data Detective · scikit-learn + seaborn</footer>
+</body>
+</html>"""
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(html)
+        return out_path
+
+
+def generate_demo_dataset(n=600, seed=42):
+    """Synthetic e-commerce customer dataset with built-in clusters and anomalies."""
+    rng = np.random.default_rng(seed)
+    segments = rng.choice(["budget", "regular", "premium"], size=n, p=[0.4, 0.4, 0.2])
+    base_spend = {"budget": 40, "regular": 120, "premium": 350}
+    base_freq = {"budget": 2, "regular": 6, "premium": 14}
+
+    spend = np.array([base_spend[s] for s in segments]) + rng.normal(0, 15, n)
+    frequency = np.array([base_freq[s] for s in segments]) + rng.normal(0, 1.5, n)
+    tenure_months = rng.integers(1, 60, n)
+    support_tickets = rng.poisson(1.2, n)
+    satisfaction = np.clip(rng.normal(7.5, 1.3, n) - 0.15 * support_tickets, 1, 10)
+    age = rng.integers(18, 70, n)
+
+    # inject anomalies
+    anomaly_idx = rng.choice(n, size=int(n * 0.04), replace=False)
+    spend[anomaly_idx] *= rng.uniform(5, 9, len(anomaly_idx))
+    support_tickets[anomaly_idx] += rng.integers(8, 15, len(anomaly_idx))
+
+    df = pd.DataFrame({
+        "customer_id": np.arange(1, n + 1),
+        "segment": segments,
+        "age": age,
+        "monthly_spend": spend.round(2),
+        "purchase_frequency": np.clip(frequency, 0, None).round(1),
+        "tenure_months": tenure_months,
+        "support_tickets": support_tickets,
+        "satisfaction_score": satisfaction.round(1),
+    })
+    # sprinkle a few missing values and duplicates for realism
+    for col in ["satisfaction_score", "age"]:
+        miss_idx = rng.choice(n, size=int(n * 0.02), replace=False)
+        df.loc[miss_idx, col] = np.nan
+    df = pd.concat([df, df.sample(5, random_state=1)], ignore_index=True)
+    return df
