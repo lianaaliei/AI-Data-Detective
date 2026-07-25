@@ -365,3 +365,33 @@ def generate_demo_dataset(n=600, seed=42):
         df.loc[miss_idx, col] = np.nan
     df = pd.concat([df, df.sample(5, random_state=1)], ignore_index=True)
     return df
+
+
+def main():
+    parser = argparse.ArgumentParser(description="AI Data Detective — autonomous dataset investigator")
+    parser.add_argument("csv_path", nargs="?", help="Path to a CSV file to analyze")
+    parser.add_argument("--demo", action="store_true", help="Run on a generated synthetic dataset")
+    parser.add_argument("--out", default="report.html", help="Output HTML report path")
+    args = parser.parse_args()
+
+    if args.demo or not args.csv_path:
+        print("No CSV provided — generating synthetic demo dataset...")
+        df = generate_demo_dataset()
+        name = "synthetic_customer_data (demo)"
+        df.to_csv("demo_dataset.csv", index=False)
+    else:
+        df = pd.read_csv(args.csv_path)
+        name = args.csv_path.split("/")[-1]
+
+    print(f"Investigating '{name}' — {df.shape[0]} rows x {df.shape[1]} cols")
+    detective = DataDetective(df, name=name)
+    detective.run_full_investigation()
+    out = detective.build_html_report(args.out)
+    print(f"Report generated: {out}")
+    print("\n--- KEY INSIGHTS ---")
+    for i in detective.insights:
+        print(f"  • {i}")
+
+
+if __name__ == "__main__":
+    main()
