@@ -83,7 +83,7 @@ class DataDetective:
             top = worst_missing.index[0]
             self._log(f"Column '{top}' has the most missing data at {worst_missing.iloc[0]}%.")
         else:
-            self._log("No missing values detected — the dataset is fully populated.")
+            self._log("No missing values detected, the dataset is fully populated.")
 
         if dup > 0:
             self._log(f"Found {dup} duplicate rows ({dup/n_rows*100:.1f}% of the data).")
@@ -209,7 +209,7 @@ class DataDetective:
                        color=palette[c], label=f"Cluster {c}")
         ax.set_xlabel("PCA 1", color="white")
         ax.set_ylabel("PCA 2", color="white")
-        ax.set_title(f"KMeans Clustering (k={k}) — PCA Projection", color="white", fontsize=12)
+        ax.set_title(f"KMeans Clustering (k={k}), PCA Projection", color="white", fontsize=12)
         ax.tick_params(colors="white")
         ax.legend(facecolor=BG, labelcolor="white", fontsize=8)
         self.charts["clusters"] = self._fig_to_base64(fig)
@@ -368,14 +368,14 @@ def generate_demo_dataset(n=600, seed=42):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="AI Data Detective — autonomous dataset investigator")
+    parser = argparse.ArgumentParser(description="AI Data Detective · autonomous dataset investigator")
     parser.add_argument("csv_path", nargs="?", help="Path to a CSV file to analyze")
     parser.add_argument("--demo", action="store_true", help="Run on a generated synthetic dataset")
     parser.add_argument("--out", default="report.html", help="Output HTML report path")
     args = parser.parse_args()
 
     if args.demo or not args.csv_path:
-        print("No CSV provided — generating synthetic demo dataset...")
+        print("No CSV provided · generating synthetic demo dataset...")
         df = generate_demo_dataset()
         name = "synthetic_customer_data (demo)"
         df.to_csv("demo_dataset.csv", index=False)
@@ -383,7 +383,7 @@ def main():
         df = pd.read_csv(args.csv_path)
         name = args.csv_path.split("/")[-1]
 
-    print(f"Investigating '{name}' — {df.shape[0]} rows x {df.shape[1]} cols")
+    print(f"Investigating '{name}', {df.shape[0]} rows x {df.shape[1]} cols")
     detective = DataDetective(df, name=name)
     detective.run_full_investigation()
     out = detective.build_html_report(args.out)
