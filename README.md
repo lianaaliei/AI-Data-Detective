@@ -1,6 +1,6 @@
-# 🕵️ AI Data Detective
+# AI Data Detective
 
-An autonomous data analyst, written in Python. Point it at any CSV and it investigates the data on its own — no configuration required — then hands you a polished HTML report.
+An autonomous data analyst, written in Python. Point it at any CSV and it investigates the data on its own, no configuration required, then hands you a polished HTML report.
 
 ## What it does
 - **Profiling**: rows/columns, missing values, duplicates
@@ -33,4 +33,4 @@ seaborn
 ```
 
 ## Why it's cool
-Everything — the chart choices, the cluster count, the anomaly threshold, the written insights — is decided automatically by the script based on the shape of your data. Feed it a sales file, a sensor log, or survey results, and it adapts.
+Everything: the chart choices, the cluster count, the anomaly threshold, the written insights, is decided automatically by the script based on the shape of your data. Feed it a sales file, a sensor log, or survey results, and it adapts.

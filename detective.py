@@ -252,7 +252,7 @@ class DataDetective:
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<title>AI Data Detective — {self.name}</title>
+<title>AI Data Detective: {self.name}</title>
 <style>
   * {{ box-sizing: border-box; }}
   body {{
